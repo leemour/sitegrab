@@ -1,0 +1,184 @@
+version: '3'
+
+# sitegrab - Task Runner
+# Run 'task --list' to see all available tasks
+# Run 'task <task-name>' to execute a task
+
+vars:
+  UV: uv run
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+    - task --list
+
+  install:
+    desc: Install all dependencies
+    cmds:
+    - uv sync --extra test
+
+  test:
+    desc: Run all tests
+    cmds:
+    - '{{.UV}} pytest'
+
+  test-parallel:
+    desc: Run tests in parallel
+    aliases: [tp]
+    cmds:
+    - '{{.UV}} pytest -n auto'
+
+  test-cov:
+    desc: Run tests with coverage report
+    aliases: [cov]
+    cmds:
+    - '{{.UV}} pytest --cov=. --cov-report=html --cov-report=term-missing'
+    - echo "Coverage report generated in htmlcov/index.html"
+
+  test-unit:
+    desc: Run only unit tests
+    cmds:
+    - '{{.UV}} pytest -m unit'
+
+  test-integration:
+    desc: Run only integration tests
+    cmds:
+    - '{{.UV}} pytest -m integration'
+
+  test-watch:
+    desc: Run tests in watch mode
+    aliases: [tw]
+    cmds:
+    - '{{.UV}} pytest-watch'
+
+  test-fast:
+    desc: Fast fail mode (stop on first failure)
+    aliases: [tf]
+    cmds:
+    - '{{.UV}} pytest -x -v --ff'
+
+  test-verbose:
+    desc: Run tests with verbose output
+    aliases: [tv]
+    cmds:
+    - '{{.UV}} pytest -vv'
+
+  test-debug:
+    desc: Run tests with debugging enabled
+    cmds:
+    - '{{.UV}} pytest -s -vv --pdb'
+
+  clean:
+    desc: Remove generated files
+    cmds:
+    - rm -rf .pytest_cache
+    - rm -rf htmlcov
+    - rm -rf .coverage
+    - rm -rf **/__pycache__
+    - rm -rf **/*.pyc
+
+  run:
+    desc: Serve saved pages
+    cmds:
+    - '{{.UV}} sitegrab serve'
+
+  run-dev:
+    desc: Run with auto-reload (development mode)
+    aliases: [dev]
+    env:
+      PYTHONPATH: src
+    cmds:
+    - '{{.UV}} uvicorn main:app --reload'
+
+  lint:
+    desc: Run linter (ruff check)
+    cmds:
+    - '{{.UV}} ruff check .'
+
+  lint-fix:
+    desc: Run linter and fix issues
+    cmds:
+    - '{{.UV}} ruff check --fix .'
+
+  format:
+    desc: Format code with ruff
+    cmds:
+    - '{{.UV}} ruff format .'
+
+  format-check:
+    desc: Check code formatting without making changes
+    cmds:
+    - '{{.UV}} ruff format --check .'
+
+  typecheck:
+    desc: Run mypy
+    cmds:
+    - '{{.UV}} mypy src/ main.py'
+
+  check:
+    desc: Run all checks (lint + format + types + test)
+    cmds:
+    - task: lint
+    - task: format-check
+    - task: typecheck
+    - task: test
+
+  ci:
+    desc: Run CI pipeline (lint, format check, tests with coverage)
+    cmds:
+    - task: lint
+    - task: format-check
+    - task: typecheck
+    - task: test-parallel
+    - task: test-cov
+
+  setup:
+    desc: Initial setup (install + show help)
+    cmds:
+    - task: install
+    - task: default
+
+  inv:
+    desc: 'Run invoke tasks (usage: task inv -- routes.list-routes)'
+    cmds:
+    - '{{.UV}} invoke {{.CLI_ARGS}}'
+
+  inv-list:
+    desc: List all invoke tasks
+    aliases: [il]
+    cmds:
+    - '{{.UV}} invoke --list'
+
+  route-create:
+    desc: 'Create new API route (usage: task route-create -- --name=users)'
+    aliases: [rc]
+    cmds:
+    - '{{.UV}} invoke routes.create {{.CLI_ARGS}}'
+
+  route-list:
+    desc: List all registered API routes
+    aliases: [rl]
+    cmds:
+    - '{{.UV}} invoke routes.list-routes'
+
+  openapi-view:
+    desc: View OpenAPI schema
+    aliases: [ov]
+    cmds:
+    - '{{.UV}} invoke openapi.view'
+
+  openapi-docs:
+    desc: Open API documentation in browser
+    aliases: [od]
+    cmds:
+    - '{{.UV}} invoke openapi.docs'
+
+  # Docker tasks
+  shell:
+    desc: Open shell in the app container
+    aliases: [dsh]
+    env:
+      PYTHONPATH: /app:/app/src
+    cmds:
+    - docker compose run --rm -it app sh

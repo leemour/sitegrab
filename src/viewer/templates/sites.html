@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Saved sites</h1>
+{% if not sites %}<p class="meta">Nothing saved yet. Run <code>sitegrab crawl sites/&lt;site&gt;.toml</code>.</p>{% endif %}
+<ul class="list">
+{% for site in sites %}
+  <li><a href="/sites/{{ site.name }}">{{ site.name }}</a>
+    <div class="meta">
+      {% for status, count in site.counts | dictsort %}{{ status }} {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}
+      {% if site.last_run %} · last run {{ site.last_run }}{% endif %}
+      · <a href="/sites/{{ site.name }}/problems">problems</a>
+    </div>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

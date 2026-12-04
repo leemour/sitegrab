@@ -1,0 +1,37 @@
+# Open docs site used to smoke-test sitegrab; it has no robots.txt.
+name = "httpx-docs"
+start_urls = ["https://www.python-httpx.org/"]
+max_depth = 2
+max_pages = 15
+browser = "never"
+
+[follow]
+"www.python-httpx.org" = ["^/"]
+
+[content]
+selector = "article"
+strip = [".headerlink"]
+
+[block]
+titles = ["Just a moment"]
+
+[limits]
+delay = 1.5
+max_attempts = 4
+backoff = 30
+cooldown = 300
+
+[[topics]]
+name = "advanced"
+pattern = "^/advanced/"
+
+[[topics]]
+name = "api"
+pattern = "^/api/"
+
+# To send the requests from a server instead of this machine, open an ssh SOCKS tunnel per run
+# (key login only). Uncomment and set your own host:
+# [tunnel]
+# ssh_host = "user@example.com"
+# ssh_port = 22
+# socks_port = 18080

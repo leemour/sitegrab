@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }} · sitegrab{% endblock %}
+{% block body %}
+<nav class="crumbs"><a href="/">sites</a> · <a href="/sites/{{ site.name }}/problems">problems</a></nav>
+<h1>{{ site.name }}</h1>
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search title and text">
+  <select name="status">
+    <option value="">any status</option>
+    {% for name in site.counts | sort %}<option{% if name == status %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  {% if topics %}
+  <select name="topic">
+    <option value="">any topic</option>
+    {% for name in topics %}<option{% if name == topic %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <button>Find</button>
+</form>
+<p class="meta">{{ rows | length }} pages</p>
+<ul class="list">
+{% for row in rows %}
+  <li>
+    {% if row.slug %}<a href="/sites/{{ site.name }}/pages/{{ row.slug }}">{{ row.title or row.url }}</a>
+    {% else %}{{ row.title or row.url }}{% endif %}
+    {% if row.status != "done" %}<span class="tag">{{ row.status }}</span>{% endif %}
+    {% if row.topic %}<span class="tag">{{ row.topic }}</span>{% endif %}
+    <div class="meta">{{ row.url }}</div>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

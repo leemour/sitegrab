@@ -1,0 +1,126 @@
+[project]
+name = "sitegrab"
+version = "0.1.0"
+description = "Resumable site crawler that saves pages as HTML and Markdown"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.128.2",
+    "invoke>=2.2.1",
+    "loguru>=0.7.3",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.12.0",
+    "python-dotenv>=1.2.1",
+    "uvicorn[standard]>=0.40.0",
+    "sqlmodel>=0.0.50",
+    "asyncpg>=0.29.0",
+    "typer>=0.15.0",
+    "aiosqlite>=0.22.1",
+    "trafilatura>=2.4.0",
+    "playwright>=1.65.3",
+    "cssselect>=1.6.0",
+    "httpx[socks]>=0.28.1",
+    "jinja2>=3.1.6",
+    "markdown-it-py>=4.0.0",
+    "markdownify>=1.2.4",
+]
+
+[project.scripts]
+sitegrab = "src.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0.0",
+    "pytest-describe>=2.2.0",      # BDD-style describe/context blocks
+    "pytest-sugar>=1.0.0",          # Better output with progress bar
+    "pytest-xdist>=3.5.0",          # Parallel test execution
+    "pytest-cov>=4.1.0",            # Code coverage
+    "pytest-asyncio>=0.23.0",       # Async test support for FastAPI
+    "pytest-mock>=3.12.0",          # Mocking utilities
+    "httpx>=0.27.0",                # Test client for FastAPI
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*", "Describe*"]
+python_functions = ["test_*", "it_*"]
+addopts = [
+    "-ra",                          # Show all test outcomes
+    "--strict-markers",             # Ensure markers are defined
+    "--strict-config",              # Ensure config is valid
+    "--showlocals",                 # Show local variables in tracebacks
+    "-v",                           # Verbose output
+    "--tb=short",                   # Shorter traceback format
+    "--cov=src",
+    "--cov=main",
+    "--cov-report=term-missing",    # Show missing lines in coverage
+    "--cov-report=html",            # Generate HTML coverage report
+    "--cov-fail-under=80",          # Fail if coverage is below 80%
+]
+asyncio_mode = "auto"               # Automatically detect async tests
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+[tool.coverage.run]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/.venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+[dependency-groups]
+dev = [
+    "bandit[toml]>=1.8.0",
+    "httpx>=0.28.1",
+    "mypy>=1.19.1",
+    "pre-commit>=4.0.0",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "ruff>=0.15.0",
+]
+
+[tool.ruff]
+line-length = 110
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # Allow function calls in argument defaults (FastAPI pattern)
+
+[tool.mypy]
+python_version = "3.14"
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "sqlmodel"
+ignore_missing_imports = true
+
+[tool.bandit]
+exclude_dirs = ["tests", "venv", ".venv"]
+# B404/B603: the tunnel runs ssh with an argument list built from the site file, never through a shell.
+skips = ["B101", "B404", "B603"]

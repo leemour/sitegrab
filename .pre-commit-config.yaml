@@ -1,0 +1,72 @@
+# Install: uv run pre-commit install && uv run pre-commit install --hook-type commit-msg
+# Run manually: uv run pre-commit run --all-files
+
+# Hooks parse the code, which uses 3.14 syntax (PEP 758 except clauses).
+default_language_version:
+  python: python3.14
+
+repos:
+  # Ruff and mypy run from the project's own environment, so they match `task check` and uv.lock.
+- repo: local
+  hooks:
+  - id: ruff
+    name: ruff
+    entry: uv run ruff check --fix --exit-non-zero-on-fix
+    language: system
+    types: [python]
+  - id: ruff-format
+    name: ruff format
+    entry: uv run ruff format
+    language: system
+    types: [python]
+  - id: mypy
+    name: mypy
+    entry: uv run mypy src/ main.py
+    language: system
+    types: [python]
+    pass_filenames: false
+
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v6.0.0
+  hooks:
+  - id: trailing-whitespace
+    args: [--markdown-linebreak-ext=md]
+  - id: end-of-file-fixer
+  - id: check-yaml
+    args: [--unsafe]
+  - id: check-toml
+  - id: check-json
+  - id: check-added-large-files
+    args: [--maxkb=500]
+  - id: check-case-conflict
+  - id: check-merge-conflict
+  - id: check-docstring-first
+  - id: check-executables-have-shebangs
+  - id: check-shebang-scripts-are-executable
+  - id: debug-statements
+  - id: detect-private-key
+
+- repo: https://github.com/gitleaks/gitleaks
+  rev: v8.30.1
+  hooks:
+  - id: gitleaks
+
+- repo: https://github.com/PyCQA/bandit
+  rev: 1.9.4
+  hooks:
+  - id: bandit
+    args: [-c, pyproject.toml, -r, src/]
+    additional_dependencies: ['bandit[toml]']
+
+- repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+  rev: v2.16.0
+  hooks:
+  - id: pretty-format-yaml
+    args: [--autofix, --indent, '2']
+    exclude: ^\.github/
+
+- repo: https://github.com/commitizen-tools/commitizen
+  rev: v4.20.1
+  hooks:
+  - id: commitizen
+    stages: [commit-msg]

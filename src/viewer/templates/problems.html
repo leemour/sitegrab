@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Problems · {{ site.name }}{% endblock %}
+{% block body %}
+<nav class="crumbs"><a href="/">sites</a> · <a href="/sites/{{ site.name }}">{{ site.name }}</a></nav>
+<h1>Not saved: {{ rows | length }}</h1>
+<ul class="list">
+{% for row in rows %}
+  <li><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.url }}</a> <span class="tag">{{ row.status }}</span>
+    <div class="reason">{{ row.reason }}</div></li>
+{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,42 @@
+# A help center whose pages are built by scripts, spread over two hosts; exercises the stricter rules.
+name = "example-help"
+start_urls = ["https://help.example.com/", "https://feeds.example.com/format"]
+max_depth = 8
+max_pages = 3000
+query_params = []
+browser = "always"
+
+[follow]
+"help.example.com" = ['^/(articles|sections|partitions)/\d+$']
+"feeds.example.com" = ['^/format(/[\w-]+)?$']
+
+[content]
+selector = ["main", "body"]
+strip = [
+  "script", "style", "noscript", "svg", "button", "header", "footer", "nav", "form", "img",
+  "[class*='article-rate']", "[class*='breadcrumbs']",
+]
+
+[block]
+# Title only: help articles discuss the same words in their text.
+ip_titles = ["проблема с IP"]
+titles = ["captcha", "Доступ ограничен", "Проверка браузера"]
+min_text = 150
+hub = "content"
+
+[limits]
+delay = 2.0
+timeout = 60
+render_wait = 10
+max_attempts = 4
+backoff = 45
+cooldown = 45
+
+[[topics]]
+name = "feeds"
+text = '(?i)фид|xml'
+
+[tunnel]
+ssh_host = "user@example.com"
+ssh_port = 22
+socks_port = 18080

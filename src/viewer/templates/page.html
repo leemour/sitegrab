@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ row.title or row.url }}{% endblock %}
+{% block body %}
+<nav class="crumbs"><a href="/">sites</a> · <a href="/sites/{{ site_name }}">{{ site_name }}</a></nav>
+<h1>{{ row.title or row.url }}</h1>
+<p class="meta"><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.url }}</a>
+  {% if row.fetched_at %} · fetched {{ row.fetched_at }}{% endif %}
+  {% if row.topic %}<span class="tag">{{ row.topic }}</span>{% endif %}</p>
+<article>{{ body | safe }}</article>
+{% endblock %}
