@@ -56,7 +56,7 @@ jobs:
         run: uv run mypy src/ main.py
 
       - name: Pytest
-        run: uv run pytest
+        run: uv run --frozen --extra test pytest
 
   gitleaks:
     name: Secret scan (full history)
