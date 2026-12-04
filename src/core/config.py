@@ -5,16 +5,18 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# One folder outside git holds a user's private site files and everything they produced, so a run can be
+# reproduced or moved to another machine by copying that folder.
+def sitegrab_home() -> Path:
+    return Path(os.environ.get("SITEGRAB_HOME") or Path.home() / ".sitegrab").expanduser()
+
+
 def data_home() -> Path:
-    if explicit := os.environ.get("SITEGRAB_DATA_DIR"):
-        return Path(explicit).expanduser()
-    base = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
-    return Path(base) / "sitegrab"
+    return sitegrab_home() / "data"
 
 
-def config_home() -> Path:
-    base = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
-    return Path(base) / "sitegrab"
+def sites_home() -> Path:
+    return sitegrab_home() / "sites"
 
 
 def default_database_url() -> str:

@@ -98,10 +98,16 @@ The rules below came from porting an earlier script for a scripted help center s
 
 ## 2026-12-02 · Runs from any folder
 
-- Output defaults to the data home (`$SITEGRAB_DATA_DIR`, else `$XDG_DATA_HOME/sitegrab`, else
-  `~/.local/share/sitegrab`), not `./data`: the installed CLI runs from unrelated folders. A relative
+- Output defaults to `$SITEGRAB_HOME/data` (home `~/.sitegrab`), not `./data`: the installed CLI runs from
+  unrelated folders. A relative
   `data_dir` in a site file is read from the site file's folder.
 - Settings read only `SITEGRAB_`-prefixed environment variables and no `.env`, so a stray `.env` or
   `DATABASE_URL` in the caller's folder cannot redirect the app database.
-- A site name resolves to `~/.config/sitegrab/sites/<name>.toml`, then to the repo's `sites/`. Private site
-  files stay in the config folder and out of the repo.
+- A site name resolves to `$SITEGRAB_HOME/sites/<name>.toml`, then to the repo's `sites/`. Private site
+  files stay in the home and out of the repo.
+
+## 2026-12-04 · One home folder instead of XDG config and data folders
+
+- Site files, output and private notes live in one folder outside git, `$SITEGRAB_HOME` (default
+  `~/.sitegrab`): `sites/`, `data/`, anything else the user keeps next to them. Copying that folder reproduces
+  a setup on another machine; two XDG folders had to be found and copied separately.

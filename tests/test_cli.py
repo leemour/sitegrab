@@ -57,9 +57,8 @@ def describe_site_lookup():
         path = write_site(tmp_path, "local", "https://x.test")
         assert find_site(str(path)) == path
 
-    def it_finds_a_name_in_the_user_config_folder(monkeypatch, tmp_path):
-        monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
-        path = write_site(tmp_path / "xdg" / "sitegrab" / "sites", "httpx-docs", "https://x.test")
+    def it_finds_a_name_in_the_home_sites_folder(homes):
+        path = write_site(homes / "home" / "sites", "httpx-docs", "https://x.test")
         assert find_site("httpx-docs") == path
 
     def it_falls_back_to_the_repo_sites_folder():
@@ -68,19 +67,19 @@ def describe_site_lookup():
     def it_lists_where_it_looked(homes):
         with pytest.raises(typer.BadParameter) as error:
             find_site("no-such-site")
-        assert str(homes / "config-home" / "sitegrab" / "sites" / "no-such-site.toml") in str(error.value)
+        assert str(homes / "home" / "sites" / "no-such-site.toml") in str(error.value)
         assert str(REPO_SITES / "no-such-site.toml") in str(error.value)
         assert runner.invoke(app, ["import", "no-such-site", str(homes)]).exit_code == 2
 
     def it_crawls_a_site_by_name_into_the_data_home(site, homes):
-        write_site(homes / "config-home" / "sitegrab" / "sites", "local", site.url)
+        write_site(homes / "home" / "sites", "local", site.url)
         result = runner.invoke(app, ["crawl", "local", "--ignore-robots", "--max-pages", "1"])
         assert result.exit_code == 0, result.output
         assert result.stdout.strip().endswith("done=1")
-        assert (homes / "data-home" / "local" / "crawl.db").exists()
+        assert (homes / "home" / "data" / "local" / "crawl.db").exists()
 
     def it_imports_by_name(site, homes):
-        write_site(homes / "config-home" / "sitegrab" / "sites", "local", site.url)
+        write_site(homes / "home" / "sites", "local", site.url)
         saved = homes / "saved"
         saved.mkdir()
         result = runner.invoke(app, ["import", "local", str(saved)])
@@ -100,7 +99,12 @@ def describe_site_data_dir():
         path.write_text(f'name = "local"\nstart_urls = ["https://x.test/"]\ndata_dir = "{absolute}"\n')
         assert SiteConfig.load(path).data_dir == absolute
 
-    def it_defaults_to_the_xdg_data_home(monkeypatch, tmp_path):
-        monkeypatch.delenv("SITEGRAB_DATA_DIR")
-        monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-        assert SiteConfig(name="x", start_urls=["https://x.test/"]).output_dir == tmp_path / "sitegrab" / "x"
+    def it_defaults_to_the_data_folder_of_the_home(monkeypatch, tmp_path):
+        monkeypatch.setenv("SITEGRAB_HOME", str(tmp_path))
+        assert SiteConfig(name="x", start_urls=["https://x.test/"]).output_dir == tmp_path / "data" / "x"
+
+    def it_puts_the_home_in_the_user_folder_by_default(monkeypatch, tmp_path):
+        monkeypatch.delenv("SITEGRAB_HOME")
+        monkeypatch.setenv("HOME", str(tmp_path))
+        config = SiteConfig(name="x", start_urls=["https://x.test/"])
+        assert config.output_dir == tmp_path / ".sitegrab" / "data" / "x"

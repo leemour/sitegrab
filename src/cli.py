@@ -7,7 +7,7 @@ from pathlib import Path
 
 import typer
 
-from src.core.config import config_home, data_home
+from src.core.config import data_home, sites_home
 from src.crawler.config import SiteConfig
 from src.crawler.crawler import Crawler, SavedPage, summarize
 from src.crawler.store import PROBLEMS, Status
@@ -16,11 +16,11 @@ from src.crawler.tunnel import Tunnel
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 REPO_SITES = Path(__file__).resolve().parents[1] / "sites"
-SITE_HELP = "Site file path, or a name looked up as <name>.toml in ~/.config/sitegrab/sites, then in sites/"
+SITE_HELP = "Site file path, or a name looked up as <name>.toml in ~/.sitegrab/sites, then in sites/"
 
 
 def site_folders() -> list[Path]:
-    return [config_home() / "sites", REPO_SITES]
+    return [sites_home(), REPO_SITES]
 
 
 def find_site(site: str) -> Path:
@@ -98,9 +98,7 @@ def saved_pages(source: Path) -> Iterator[SavedPage]:
 def serve(
     host: str = typer.Option("127.0.0.1", help="Address to bind; the default keeps it on this machine"),
     port: int = 8000,
-    data_dir: Path | None = typer.Option(
-        None, help="Folder with <site>/ folders; default SITEGRAB_DATA_DIR or ~/.local/share/sitegrab"
-    ),
+    data_dir: Path | None = typer.Option(None, help="Folder with <site>/ folders; default ~/.sitegrab/data"),
 ) -> None:
     """Serve saved pages for reading."""
     import uvicorn

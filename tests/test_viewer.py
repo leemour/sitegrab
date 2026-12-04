@@ -110,7 +110,7 @@ def describe_serve_command():
         from typer.testing import CliRunner
 
         served = {}
-        monkeypatch.setenv("SITEGRAB_DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("SITEGRAB_HOME", str(tmp_path))
         monkeypatch.setattr(
             uvicorn, "run", lambda web, **_options: served.update(data_dir=web.state.data_dir)
         )
@@ -120,4 +120,4 @@ def describe_serve_command():
         finally:
             app.state.data_dir = previous
         assert result.exit_code == 0, result.output
-        assert served["data_dir"] == tmp_path
+        assert served["data_dir"] == tmp_path / "data"

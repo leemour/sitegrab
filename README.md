@@ -29,8 +29,7 @@ sitegrab crawl ./my-site.toml --max-pages 20
 ```
 
 The argument is a path to a site file, or a name. A name is looked up as `<name>.toml` in
-`~/.config/sitegrab/sites/` (`$XDG_CONFIG_HOME/sitegrab/sites/`), then in this repo's [sites/](sites/) folder.
-Keep your own site files in the config folder.
+`~/.sitegrab/sites/`, then in this repo's [sites/](sites/) folder. Keep your own site files there.
 
 Options:
 
@@ -94,10 +93,10 @@ socks_port = 18080
 
 ## Output
 
-Output goes to the data home: `~/.local/share/sitegrab/` (`$XDG_DATA_HOME/sitegrab/`), or `$SITEGRAB_DATA_DIR`
-when set. A `data_dir` in the site file overrides it; a relative one is read from the site file's folder.
+Everything private lives in one folder outside git, the home: `~/.sitegrab/`, or `$SITEGRAB_HOME` when set.
+`sites/` holds your site files, `data/` the output. Copy the folder to reproduce a setup elsewhere. A `data_dir` in the site file overrides it; a relative one is read from the site file's folder.
 
-Each site gets `<data home>/<name>/`:
+Each site gets `~/.sitegrab/data/<name>/`:
 
 - `crawl.db`: the queue, one row per URL with status, attempts, next attempt time and reason.
 - `pages/<slug>.html` (as fetched) and `pages/<slug>.md` (front matter `url`, `title`, `fetched_at`, `topic`).
